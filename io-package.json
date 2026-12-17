@@ -3,7 +3,7 @@
 "common": {
   "name": "vimar-viewdoor",
   "version": "1.0.0",
-  "keywords": ["ioBroker", "vimar", "viewdoor", "intercom", "quvii", "doorbell"],
+  "keywords": ["vimar", "viewdoor", "intercom", "quvii", "doorbell"],
   "titleLang": {
     "en": "Vimar View Door", "de": "Vimar View Door",
     "ru": "Vimar View Door", "pt": "Vimar View Door", "nl": "Vimar View Door",
