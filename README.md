@@ -62,7 +62,7 @@ URL was built with. The adapter mirrors this with one interactive step:
 4. The adapter exchanges it (`getAccount`) for the internal account + password, stores them in the
    instance config and (re)starts the poller. **`doorbell.loginStatus`** reports progress.
 
-Alternatively, enter the **Direct Quvii account/password** directly in the settings. The client id
+Alternatively (preferred), enter the **Direct Quvii account/password** directly in the settings. The client id
 is derived from a stable per-install id (`push-device-id.json`) and must match the one the account
 was created with, so keep the same instance.
 
