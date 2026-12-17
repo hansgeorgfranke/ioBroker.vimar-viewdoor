@@ -5,9 +5,10 @@ It is a Node.js port of the Home Assistant integration
 [vimar-viewdoor](https://github.com/zepedropaixao/vimar-viewdoor) and inherits its limits.
 
 > **Experimental.** The original was validated on one monitor only
-> (Vimar K42955, indoor unit IDS9457AW, firmware `V100.R001.A344.00.G0078.B003`, channel 1, stream 2).
-> This port was tested against a simulated monitor and byte-compared with the original Python
-> implementation - **not against real hardware**. Please report your results.
+> (Vimar 40980.M).
+> This port was tested against and byte-compared with the original Python
+> implementation  Please report your results.
+> Build with a lot of help from claude code.
 
 ## What works
 
