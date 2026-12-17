@@ -2,6 +2,7 @@
 "common": {
   "name": "vimar-viewdoor",
   "version": "1.0.0",
+  "keywords": ["ioBroker", "vimar", "viewdoor", "intercom", "quvii", "doorbell"],
   "titleLang": {
     "en": "Vimar View Door", "de": "Vimar View Door",
     "ru": "Vimar View Door", "pt": "Vimar View Door", "nl": "Vimar View Door",
@@ -20,6 +21,7 @@
   "adminUI": { "config": "json" },
   "compact": true,
   "tier": 3,
+  "native": "",
   "dependencies": [{ "js-controller": ">=5.0.19" }],
   "globalDependencies": [{ "admin": ">=6.0.0" }],
   "news": { "1.0.0": { "en": "First stable release", "de": "Erste stabile Version" } }
