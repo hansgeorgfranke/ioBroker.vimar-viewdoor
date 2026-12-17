@@ -6,7 +6,7 @@
   "contributors": [],
   "homepage": "https://github.com/hansgeorgfranke/ioBroker.vimar-viewdoor",
   "license": "MIT",
-  "keywords": ["iobroker", "vimar", "viewdoor", "intercom", "quvii", "doorbell"],
+  "keywords": ["ioBroker", "vimar", "viewdoor", "intercom", "quvii", "doorbell"],
   "repository": { "type": "git", "url": "https://github.com/hansgeorgfranke/ioBroker.vimar-viewdoor" },
   "engines": { "node": ">=18" },
   "main": "main.js",
