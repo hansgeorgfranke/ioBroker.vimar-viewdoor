@@ -1,41 +1,31 @@
 {
   "name": "iobroker.vimar-viewdoor",
   "version": "1.0.0",
-  "description": "Local camera adapter for Vimar / Elvox View Door video door phones (Qualvision based), no cloud.",
-  "author": {
-    "name": "vimar-viewdoor ioBroker port",
-    "email": "noreply@example.com"
-  },
-  "homepage": "https://github.com/zepedropaixao/vimar-viewdoor",
+  "description": "Vimar View Door intercom (Quvii platform) for ioBroker",
+  "author": { "name": "DeinName", "email": "du@example.com" },
+  "contributors": [],
+  "homepage": "https://github.com/<user>/ioBroker.vimar-viewdoor",
   "license": "MIT",
-  "keywords": [
-    "ioBroker",
-    "vimar",
-    "view door",
-    "elvox",
-    "door phone",
-    "intercom",
-    "camera",
-    "rtsp"
-  ],
-  "engines": {
-    "node": ">=20"
-  },
+  "keywords": ["iobroker", "vimar", "viewdoor", "intercom", "quvii", "doorbell"],
+  "repository": { "type": "git", "url": "https://github.com/hansgeorgfranke/ioBroker.vimar-viewdoor" },
+  "engines": { "node": ">=18" },
   "main": "main.js",
-  "files": [
-    "admin/",
-    "lib/",
-    "io-package.json",
-    "main.js",
-    "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
-  ],
+  "files": ["admin/", "lib/", "io-package.json", "main.js", "LICENSE"],
   "dependencies": {
     "@iobroker/adapter-core": "^3.2.3",
-    "fast-xml-parser": "^5.2.0"
+    "fast-xml-parser": "^4.4.1"
+  },
+  "devDependencies": {
+    "@iobroker/adapter-dev": "^1.3.0",
+    "@iobroker/eslint-config": "^1.0.0",
+    "@iobroker/testing": "^5.0.0"
   },
   "scripts": {
-    "test": "node --test --test-timeout=90000 test/crosscheck.test.js test/e2e.test.js test/adapter.test.js test/cloud-login.test.js test/cloud-userauth.test.js test/cloud-alarm.test.js test/cloud-discovery.test.js",
-    "crosscheck:regenerate": "python3 test/crosscheck_vectors.py ../vimar-viewdoor > test/fixtures/vectors.json"
+    "test:package": "mocha test/package --exit",
+    "test:integration": "mocha test/integration --exit",
+    "test": "npm run test:package && npm run test:integration",
+    "lint": "eslint -c eslint.config.mjs .",
+    "translate": "translate-adapter",
+    "release": "release-script"
   }
 }
