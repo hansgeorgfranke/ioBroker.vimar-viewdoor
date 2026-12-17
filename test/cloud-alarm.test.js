@@ -66,7 +66,9 @@ function makePoll(script, onRing, opts = {}) {
         creds: { account: 'a', password: 'p', appId: '2078', oemId: 'G0078', clientId: 'c', clientType: '3', region: '1' },
         onRing,
         warmupPolls: opts.warmupPolls != null ? opts.warmupPolls : 1,
+        alarmUrl: 'https://alarm.test/UserAlarm',
         loginFn: async () => ({ sessionId: 'SID', region: '1', lb: '8', host: 'r1-8-sec.qvcloud.net' }),
+        loginAlarmFn: async () => ({ result: '0', cookie: 'jsessionid=t' }),
         queryFn: async () => script[Math.min(i++, script.length - 1)],
         log: { debug() {}, info() {}, warn() {} },
     });
@@ -94,7 +96,9 @@ test('an expired session triggers re-login and fires no ring', async () => {
         creds: { account: 'a', password: 'p' },
         onRing: e => rings.push(e),
         warmupPolls: 1,
+        alarmUrl: 'https://alarm.test/UserAlarm',
         loginFn: async () => { logins++; return { sessionId: 'S', region: '1', lb: '8', host: 'h' }; },
+        loginAlarmFn: async () => ({ result: '0', cookie: 'jsessionid=t' }),
         queryFn: async () => ({ result: '401', maxId: null, records: [] }),
         log: { debug() {}, info() {}, warn() {} },
     });
@@ -102,6 +106,29 @@ test('an expired session triggers re-login and fires no ring', async () => {
     poll._apply(await poll.pollOnce()); // session cleared -> logs in again
     assert.equal(rings.length, 0);
     assert.ok(logins >= 2, 'logged in again after session rejection');
+});
+
+test('an expired alarm login clears the userauth session so the next tick re-logs in fully', async () => {
+    let logins = 0, alarmLogins = 0;
+    let alarmOk = false; // first alarm login fails (stale session), then succeeds
+    const poll = new DoorbellCloudPoll({
+        creds: { account: 'a', password: 'p' },
+        onRing: () => {},
+        warmupPolls: 1,
+        alarmUrl: 'https://alarm.test/UserAlarm',
+        loginFn: async () => { logins++; return { sessionId: `S${logins}`, region: '1', lb: '8', host: 'h' }; },
+        loginAlarmFn: async () => {
+            alarmLogins++;
+            if (!alarmOk) { alarmOk = true; return { result: '1012', cookie: '' }; } // stale -> fail once
+            return { result: '0', cookie: 'jsessionid=t' };
+        },
+        queryFn: async () => ({ result: '0', maxId: '5', records: [{ id: '5' }] }),
+        log: { debug() {}, info() {}, warn() {} },
+    });
+    poll._apply(await poll.pollOnce()); // login #1, alarm login fails -> session dropped
+    poll._apply(await poll.pollOnce()); // login #2 (fresh), alarm login ok -> query runs
+    assert.ok(logins >= 2, 'a failed alarm login forces a fresh userauth login');
+    assert.equal(poll.highWater, '5');
 });
 
 test('no records / null maxId never fires', async () => {
