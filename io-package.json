@@ -12,7 +12,6 @@
   },
   "desc": { "en": "Vimar View Door intercom", "de": "Vimar-View-Door-Türsprechanlage" },
   "authors": ["Hans-Georg Franke <hans-georg.franke@web.de>"],
-  "license": "MIT",
   "licenseInformation": { "type": "free", "license": "MIT" },
   "type": "multimedia",
   "connectionType": "local",
