@@ -1,182 +1,25 @@
-{
-  "common": {
-    "name": "vimar-viewdoor",
-    "version": "1.0.0",
-    "news": {
-      "1.0.0": {
-        "en": "First stable release. Doorbell ring detection via the Quvii cloud call log (login + server discovery + alarm-server cookie session + record-list poll). Removed the non-working FCM push receiver (and its @eneris dependency) and the local LAN picture-log polling; the Vimar SSO sign-in that provides the cloud credentials remains. Cleaned up states, config and logging.",
-        "de": "Erste stabile Version. Klingel-Erkennung ueber das Quvii-Cloud-Ruf-Protokoll (Login + Server-Discovery + Alarm-Server-Cookie-Session + Rufliste-Polling). Nicht funktionierender FCM-Push-Empfaenger (inkl. @eneris-Abhaengigkeit) und lokales LAN-Bilder-Polling entfernt; die Vimar-SSO-Anmeldung fuer die Cloud-Zugangsdaten bleibt. States, Konfiguration und Logging aufgeraeumt."
-      },
-      "0.9.11": {
-        "en": "Cloud ring detection now works end to end: alarm-server discovery (global.qvcloud.net) + client-login cookie session + record-list query (maxid=0, pageno=0). doorbell.ring fires on a new cloud call-log entry; high-water uses BigInt for the large record ids.",
-        "de": "Cloud-Klingel-Erkennung funktioniert jetzt komplett: Alarm-Server-Discovery (global.qvcloud.net) + client-login-Cookie-Session + Rufliste-Abfrage (maxid=0, pageno=0). doorbell.ring feuert bei neuem Cloud-Ruflisteneintrag; High-Water nutzt BigInt fuer die grossen Record-IDs."
-      },
-      "0.9.10": {
-        "en": "Cloud call-log now self-sufficient: the alarm server address is resolved via the global.qvcloud.net discovery service (query-hlrv2, server-type alarmapp) - no native P2P and no manual capture needed. Auto-discovery in the poller + alarm-test prints the full server map.",
-        "de": "Cloud-Rufliste jetzt eigenstaendig: Die Alarm-Server-Adresse wird ueber den Discovery-Dienst global.qvcloud.net (query-hlrv2, server-type alarmapp) aufgeloest - kein natives P2P, kein manueller Mitschnitt noetig. Auto-Discovery im Poller + alarm-test zeigt die komplette Serverliste."
-      },
-      "0.9.9": {
-        "en": "Cloud call-log: fixed userauth login (clientId binding) and the alarm request format (no client block). The call log lives on a P2P-discovered alarm server; added a manual Alarm server URL option + diagnostics so it works once the address is known.",
-        "de": "Cloud-Rufliste: userauth-Login korrigiert (clientId-Bindung) und Alarm-Request-Format gefixt (kein client-Block). Die Rufliste liegt auf einem per P2P ermittelten Alarm-Server; manuelles Alarm-Server-URL-Feld + Diagnose ergaenzt, damit es bei bekannter Adresse funktioniert."
-      },
-      "0.9.8": {
-        "en": "Cloud ring detection: poll the Quvii cloud call log (client-query-recordlist) and fire doorbell.ring on a new entry - works when the monitor does not record locally, no P2P/FCM needed. Adds tools/alarm-test.js probe and doorbell.lastRingUrl.",
-        "de": "Cloud-Klingel-Erkennung: Ruf-Protokoll der Quvii-Cloud pollen (client-query-recordlist) und doorbell.ring bei neuem Eintrag ausloesen - funktioniert auch ohne lokale Aufnahme, ohne P2P/FCM. Neu: tools/alarm-test.js und doorbell.lastRingUrl."
-      },
-      "0.9.4": {
-        "en": "Local doorbell ring detection: poll the monitor picture log (get.record.session) over the LAN and fire doorbell.ring on a new entry - no cloud/push/P2P needed",
-        "de": "Lokale Klingel-Erkennung: Bilder-Log des Monitors per LAN pollen (get.record.session) und doorbell.ring bei neuem Eintrag ausloesen - ohne Cloud/Push/P2P"
-      },
-      "0.9.3": {
-        "en": "Doorbell push: add the Quvii userauth login to obtain the real account id and use it as the pushTokenV2 userId (so rings are routed to this client)",
-        "de": "Türklingel-Push: Quvii-userauth-Login ergaenzt, um die echte Account-ID zu holen und als pushTokenV2-userId zu verwenden (damit Rufe an diesen Client geroutet werden)"
-      },
-      "0.9.2": {
-        "en": "Doorbell push: diagnostics - log MCS connect/disconnect/heartbeat and every incoming notification, to find why rings are not arriving",
-        "de": "Türklingel-Push: Diagnose - MCS-Verbindung (connect/disconnect/heartbeat) und jeden eingehenden Push loggen, um fehlende Klingel-Pushes zu finden"
-      },
-      "0.9.1": {
-        "en": "Doorbell push: set loginStatus to \"registered\" after a successful direct-account registration (was stuck on waiting-for-login)",
-        "de": "Türklingel-Push: loginStatus wird nach erfolgreicher Direct-Account-Registrierung auf \"registered\" gesetzt (blieb auf waiting-for-login stehen)"
-      },
-      "0.9.0": {
-        "en": "Doorbell push registration working (Vimar SSO -> internal credentials -> OAuth -> push/token). Fix: snapshot.trigger is reset to false after a snapshot is taken",
-        "de": "Türklingel-Push-Registrierung funktioniert (Vimar-SSO -> interne Zugangsdaten -> OAuth -> push/token). Fix: snapshot.trigger wird nach dem Snapshot wieder auf false gesetzt"
-      },
-      "0.3.8": {
-        "en": "Doorbell push: registration works; read the userId from the JWT oa-uid claim so rings are associated with the account",
-        "de": "Türklingel-Push: Registrierung funktioniert; userId aus dem JWT-Claim oa-uid lesen, damit Klingel-Pushes dem Konto zugeordnet werden"
-      },
-      "0.3.7": {
-        "en": "Doorbell push: send the OAuth token request as POST with query parameters (server reads grant_type from the query, not the body); fixes -7",
-        "de": "Türklingel-Push: OAuth-Token-Anfrage als POST mit Query-Parametern (Server liest grant_type aus der Query, nicht dem Body); behebt -7"
-      },
-      "0.3.6": {
-        "en": "Doorbell push: debug logging of the full OAuth and push/token request/response to diagnose -7",
-        "de": "Türklingel-Push: Debug-Logging des vollständigen OAuth- und push/token-Request/Response zur Diagnose von -7"
-      },
-      "0.3.5": {
-        "en": "Doorbell push: decide password hashing by length only (==64) like the app, so the 64-char non-hex internal credential is sent unchanged; fixes -7",
-        "de": "Türklingel-Push: Passwort-Hashing nur nach Länge (==64) wie die App, damit das 64-stellige, nicht-hexadezimale interne Passwort unverändert gesendet wird; behebt -7"
-      },
-      "0.3.4": {
-        "en": "Doorbell push: send the OAuth token request as a FormUrlEncoded POST (not a GET), as the app does; fixes -20 rejection",
-        "de": "Türklingel-Push: OAuth-Token-Anfrage als FormUrlEncoded-POST statt GET senden (wie die App); behebt die -20-Ablehnung"
-      },
-      "0.3.3": {
-        "en": "Doorbell push: do not re-hash an already-hashed (64-char) internal password before the OAuth grant, matching the app",
-        "de": "Türklingel-Push: bereits gehashtes (64-stelliges) internes Passwort wird vor dem OAuth-Grant nicht erneut gehasht (wie in der App)"
-      },
-      "0.3.2": {
-        "en": "Doorbell push: correct Vimar authorize host (sso.qvcloud.net) and add the client_type parameter, from a live capture",
-        "de": "Türklingel-Push: korrekter Vimar-authorize-Host (sso.qvcloud.net) und client_type-Parameter ergänzt, aus Live-Mitschnitt"
-      },
-      "0.3.1": {
-        "en": "Doorbell push: always publish the Vimar authorize URL (doorbell.authorizeUrl) when push is enabled, even if direct account fields are set, so the web sign-in is always reachable",
-        "de": "Türklingel-Push: Vimar-authorize-URL (doorbell.authorizeUrl) wird bei aktivem Push immer gefüllt, auch wenn die direkten Kontofelder gesetzt sind, damit die Web-Anmeldung immer erreichbar ist"
-      },
-      "0.3.0": {
-        "en": "Doorbell push: Vimar web sign-in (authorize URL in doorbell.authorizeUrl -> paste redirect into doorbell.loginRedirect -> internal credentials cached) driving OAuth + token registration; still reconstructed from analysis, verify against your hardware",
-        "de": "Türklingel-Push: Vimar-Web-Anmeldung (authorize-URL in doorbell.authorizeUrl -> Redirect in doorbell.loginRedirect einfügen -> interne Zugangsdaten gecacht) steuert OAuth + Token-Registrierung; weiterhin aus Analyse rekonstruiert, bitte an deiner Hardware verifizieren"
-      },
-      "0.2.0": {
-        "en": "Add experimental doorbell push: FCM receiver + parser + states, Vimar web sign-in (authorize URL -> redirect -> internal credentials) and cloud token registration (OAuth + signed request); reconstructed from analysis, not yet verified on real hardware",
-        "de": "Experimentelle Türklingel per Cloud-Push: FCM-Empfänger + Parser + Datenpunkte, Vimar-Web-Anmeldung (authorize-URL -> Redirect -> interne Zugangsdaten) und Cloud-Token-Registrierung (OAuth + signierte Anfrage); aus Analyse rekonstruiert, noch nicht an echter Hardware verifiziert"
-      },
-      "0.1.0": {
-        "en": "Initial release (port of the Home Assistant integration vimar-viewdoor)",
-        "de": "Erste Version (Portierung der Home-Assistant-Integration vimar-viewdoor)"
-      }
-    },
-    "titleLang": {
-      "en": "Vimar View Door",
-      "de": "Vimar View Door"
-    },
-    "desc": {
-      "en": "Local camera for Vimar / Elvox View Door video door phones (experimental)",
-      "de": "Lokale Kamera für Vimar-/Elvox-View-Door-Türsprechanlagen (experimentell)"
-    },
-    "authors": [
-      "vimar-viewdoor ioBroker port <noreply@example.com>"
-    ],
-    "keywords": [
-      "vimar",
-      "view door",
-      "elvox",
-      "door phone",
-      "intercom",
-      "camera",
-      "rtsp"
-    ],
-    "licenseInformation": {
-      "type": "free",
-      "license": "MIT"
-    },
-    "platform": "Javascript/Node.js",
-    "icon": "vimar-viewdoor.svg",
-    "enabled": true,
-    "extIcon": "https://raw.githubusercontent.com/zepedropaixao/vimar-viewdoor/main/admin/vimar-viewdoor.svg",
-    "readme": "https://github.com/zepedropaixao/vimar-viewdoor/blob/main/README.md",
-    "loglevel": "info",
-    "mode": "daemon",
-    "type": "multimedia",
-    "compact": false,
-    "connectionType": "local",
-    "dataSource": "poll",
-    "adminUI": {
-      "config": "json"
-    },
-    "supportedMessages": {},
-    "materialize": false,
-    "tier": 3,
-    "dependencies": [
-      {
-        "js-controller": ">=5.0.19"
-      }
-    ],
-    "globalDependencies": [
-      {
-        "admin": ">=6.17.14"
-      }
-    ]
+"common": {
+  "name": "vimar-viewdoor",
+  "version": "1.0.0",
+  "titleLang": {
+    "en": "Vimar View Door", "de": "Vimar View Door",
+    "ru": "Vimar View Door", "pt": "Vimar View Door", "nl": "Vimar View Door",
+    "fr": "Vimar View Door", "it": "Vimar View Door", "es": "Vimar View Door",
+    "pl": "Vimar View Door", "uk": "Vimar View Door", "zh-cn": "Vimar View Door"
   },
-  "native": {
-    "host": "",
-    "password": "",
-    "certificateFingerprint": "",
-    "channel": 1,
-    "stream": 2,
-    "rtspBindHost": "127.0.0.1",
-    "rtspPort": 8554,
-    "rtspPath": "/live",
-    "rtspAdvertisedHost": "",
-    "idleSeconds": 90,
-    "ffmpegPath": "ffmpeg",
-    "snapshotIntervalSec": 0,
-    "pollIntervalSec": 300,
-    "httpsPort": 443,
-    "streamPort": 34567,
-    "allowLegacyTls": false,
-    "pushAppId": "2078",
-    "pushOemId": "G0078",
-    "cloudServerAddress": "sso.qvcloud.net",
-    "cloudAccount": "",
-    "cloudPassword": "",
-    "cloudRegion": "1",
-    "doorbellCloudPoll": false,
-    "doorbellCloudPollIntervalSec": 5,
-    "doorbellCloudDeviceId": "",
-    "doorbellCloudAlarmUrl": "",
-    "doorbellCloudAlarmInsecure": false
-  },
-  "protectedNative": [
-    "password",
-    "cloudPassword"
-  ],
-  "encryptedNative": [
-    "password",
-    "cloudPassword"
-  ],
-  "objects": [],
-  "instanceObjects": []
+  "desc": { "en": "Vimar View Door intercom", "de": "Vimar-View-Door-Türsprechanlage" },
+  "authors": ["Hans-Georg Franke <hans-georg.franke@web.de>"],
+  "license": "MIT",
+  "licenseInformation": { "type": "free", "license": "MIT" },
+  "type": "multimedia",
+  "connectionType": "local",
+  "dataSource": "poll",
+  "icon": "vimar-viewdoor.png",
+  "extIcon": "https://raw.githubusercontent.com/hansgeorgfranke/ioBroker.vimar-viewdoor/main/admin/vimar-viewdoor.png",
+  "adminUI": { "config": "json" },
+  "compact": true,
+  "tier": 3,
+  "dependencies": [{ "js-controller": ">=5.0.19" }],
+  "globalDependencies": [{ "admin": ">=6.0.0" }],
+  "news": { "1.0.0": { "en": "First stable release", "de": "Erste stabile Version" } }
 }
