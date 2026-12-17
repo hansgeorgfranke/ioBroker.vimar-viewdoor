@@ -2,15 +2,18 @@
   "name": "iobroker.vimar-viewdoor",
   "version": "1.0.0",
   "description": "Vimar View Door intercom (Quvii platform) for ioBroker",
-  "author": { "name": "DeinName", "email": "du@example.com" },
+  "author": { "name": "Hans-Georg Franke", "email": "hans-georg.franke@web.de" },
   "contributors": [],
-  "homepage": "https://github.com/<user>/ioBroker.vimar-viewdoor",
+  "homepage": "https://github.com/hansgeorgfranke/ioBroker.vimar-viewdoor",
   "license": "MIT",
   "keywords": ["iobroker", "vimar", "viewdoor", "intercom", "quvii", "doorbell"],
   "repository": { "type": "git", "url": "https://github.com/hansgeorgfranke/ioBroker.vimar-viewdoor" },
   "engines": { "node": ">=18" },
   "main": "main.js",
   "files": ["admin/", "lib/", "io-package.json", "main.js", "LICENSE"],
+  "bugs": {
+    "url": "https://github.com/hansgeorgfranke/ioBroker.vimar-viewdoor/issues"
+  },  
   "dependencies": {
     "@iobroker/adapter-core": "^3.2.3",
     "fast-xml-parser": "^4.4.1"
