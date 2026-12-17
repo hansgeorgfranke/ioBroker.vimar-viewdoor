@@ -1,4 +1,5 @@
 # ioBroker.vimar-viewdoor
+Version 1.0.1
 
 Local camera adapter for Vimar / Elvox **View Door** video door phones - no cloud, no Python.
 It is a Node.js port of the Home Assistant integration
