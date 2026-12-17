@@ -1,0 +1,251 @@
+{
+  "i18n": true,
+  "type": "tabs",
+  "items": {
+    "connection": {
+      "type": "panel",
+      "label": "Monitor",
+      "items": {
+        "_info": {
+          "type": "staticText",
+          "text": "Experimental: validated by the original author on one monitor (K42955 / IDS9457AW). Video only - no audio, no door opener, no verified doorbell event.",
+          "newLine": true,
+          "xs": 12
+        },
+        "host": {
+          "type": "text",
+          "label": "Monitor IP address",
+          "help": "Use a fixed address / DHCP reservation. Host names are not supported.",
+          "newLine": true,
+          "xs": 12,
+          "sm": 6
+        },
+        "password": {
+          "type": "password",
+          "label": "View Door device password",
+          "help": "The numeric device password - not the Wi-Fi, account or door-unlock code.",
+          "newLine": true,
+          "xs": 12,
+          "sm": 6
+        },
+        "certificateFingerprint": {
+          "type": "text",
+          "label": "Certificate fingerprint (SHA-256)",
+          "help": "Filled automatically on first connection (trust on first use). Clear it to trust a new certificate after verifying the device.",
+          "newLine": true,
+          "xs": 12
+        },
+        "channel": {
+          "type": "number",
+          "label": "Camera channel",
+          "min": 1,
+          "max": 255,
+          "newLine": true,
+          "xs": 12,
+          "sm": 3
+        },
+        "stream": {
+          "type": "select",
+          "label": "Stream",
+          "options": [
+            {
+              "label": "1",
+              "value": 1
+            },
+            {
+              "label": "2 (tested)",
+              "value": 2
+            }
+          ],
+          "xs": 12,
+          "sm": 3
+        },
+        "pollIntervalSec": {
+          "type": "number",
+          "label": "Status poll interval (s, 0 = off)",
+          "min": 0,
+          "xs": 12,
+          "sm": 3
+        }
+      }
+    },
+    "stream": {
+      "type": "panel",
+      "label": "Stream",
+      "items": {
+        "rtspBindHost": {
+          "type": "text",
+          "label": "RTSP bind address",
+          "help": "The RTSP server has NO authentication. Keep 127.0.0.1 unless you restrict access otherwise.",
+          "newLine": true,
+          "xs": 12,
+          "sm": 4
+        },
+        "rtspPort": {
+          "type": "number",
+          "label": "RTSP port",
+          "min": 0,
+          "max": 65535,
+          "xs": 12,
+          "sm": 2
+        },
+        "rtspPath": {
+          "type": "text",
+          "label": "RTSP path",
+          "xs": 12,
+          "sm": 3
+        },
+        "rtspAdvertisedHost": {
+          "type": "text",
+          "label": "Advertised host (optional)",
+          "help": "Shown in the RTSP URL state, e.g. the server's LAN IP.",
+          "xs": 12,
+          "sm": 3
+        },
+        "idleSeconds": {
+          "type": "number",
+          "label": "Close monitor connection after idle (s)",
+          "help": "The monitor may allow only one viewer: the connection is opened on demand and released when unused.",
+          "min": 0,
+          "newLine": true,
+          "xs": 12,
+          "sm": 4
+        },
+        "ffmpegPath": {
+          "type": "text",
+          "label": "ffmpeg path (for snapshots)",
+          "xs": 12,
+          "sm": 4
+        },
+        "snapshotIntervalSec": {
+          "type": "number",
+          "label": "Automatic snapshot interval (s, 0 = off)",
+          "min": 0,
+          "xs": 12,
+          "sm": 4
+        }
+      }
+    },
+    "doorbell": {
+      "type": "panel",
+      "label": "Doorbell (cloud)",
+      "items": {
+        "_cloudInfo": {
+          "type": "staticText",
+          "text": "Cloud ring detection. Enter the Direct Quvii account/password below, enable \"cloud ring detection\" and restart. To obtain or refresh the credentials, open the URL in state doorbell.authorizeUrl in a browser, sign in to Vimar, then paste the resulting redirect URL into state doorbell.loginRedirect.",
+          "xs": 12
+        },
+        "cloudServerAddress": {
+          "type": "text",
+          "label": "SSO host (default sso.qvcloud.net)",
+          "newLine": true,
+          "xs": 12,
+          "sm": 4
+        },
+        "cloudRegion": {
+          "type": "text",
+          "label": "Region id (optional)",
+          "xs": 12,
+          "sm": 2
+        },
+        "cloudAccount": {
+          "type": "text",
+          "label": "Direct Quvii account (optional)",
+          "newLine": true,
+          "xs": 12,
+          "sm": 4
+        },
+        "cloudPassword": {
+          "type": "password",
+          "label": "Direct Quvii password (optional)",
+          "xs": 12,
+          "sm": 4
+        },
+        "pushAppId": {
+          "type": "text",
+          "label": "App ID",
+          "newLine": true,
+          "xs": 12,
+          "sm": 2
+        },
+        "pushOemId": {
+          "type": "text",
+          "label": "OEM ID",
+          "xs": 12,
+          "sm": 2
+        },
+        "_cloudPollInfo": {
+          "type": "staticText",
+          "text": "Polls the Quvii cloud call log every few seconds and sets doorbell.ring on a new entry. The alarm server is discovered automatically; leave the URL below empty unless you want to override it.",
+          "newLine": true,
+          "xs": 12
+        },
+        "doorbellCloudPoll": {
+          "type": "checkbox",
+          "label": "Enable cloud ring detection",
+          "newLine": true,
+          "xs": 12,
+          "sm": 6
+        },
+        "doorbellCloudPollIntervalSec": {
+          "type": "number",
+          "label": "Poll interval (s)",
+          "min": 2,
+          "max": 60,
+          "xs": 6,
+          "sm": 3
+        },
+        "doorbellCloudDeviceId": {
+          "type": "text",
+          "label": "Limit to device id (optional)",
+          "newLine": true,
+          "xs": 12,
+          "sm": 4
+        },
+        "doorbellCloudAlarmUrl": {
+          "type": "text",
+          "label": "Alarm server URL (e.g. https://rX-Y-ZZZ.qvcloud.net)",
+          "help": "The call log lives on a separate alarm server whose address the app discovers via native P2P. Capture it once (TLS SNI hostname of the app's push connection) and enter it here; leave empty to try the login server.",
+          "newLine": true,
+          "xs": 12,
+          "sm": 8
+        },
+        "doorbellCloudAlarmInsecure": {
+          "type": "checkbox",
+          "label": "Alarm server: accept private certificate",
+          "xs": 12,
+          "sm": 4
+        }
+      }
+    },
+    "advanced": {
+      "type": "panel",
+      "label": "Advanced",
+      "items": {
+        "httpsPort": {
+          "type": "number",
+          "label": "HTTPS port",
+          "min": 1,
+          "max": 65535,
+          "newLine": true,
+          "xs": 12,
+          "sm": 3
+        },
+        "streamPort": {
+          "type": "number",
+          "label": "Stream (QUII) port",
+          "min": 1,
+          "max": 65535,
+          "xs": 12,
+          "sm": 3
+        },
+        "allowLegacyTls": {
+          "type": "checkbox",
+          "label": "Allow legacy TLS (old monitor firmware)",
+          "newLine": true,
+          "xs": 12
+        }
+      }
+    }
+  }
+}
