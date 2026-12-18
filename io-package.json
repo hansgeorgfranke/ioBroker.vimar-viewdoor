@@ -2,7 +2,7 @@
 "native": "",
 "common": {
   "name": "vimar-viewdoor",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "keywords": ["vimar", "viewdoor", "intercom", "quvii", "doorbell"],
   "titleLang": {
     "en": "Vimar View Door", "de": "Vimar View Door",
