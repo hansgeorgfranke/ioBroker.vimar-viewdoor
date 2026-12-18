@@ -33,6 +33,11 @@ const OBJECTS = [
     ['info.model', 'state', { name: L('Model', 'Modell'), type: 'string', role: 'text', read: true, write: false, def: '' }],
     ['info.firmware', 'state', { name: L('Firmware', 'Firmware'), type: 'string', role: 'text', read: true, write: false, def: '' }],
     ['info.mac', 'state', { name: L('MAC address', 'MAC-Adresse'), type: 'string', role: 'text', read: true, write: false, def: '' }],
+    [
+        'info.lastRecordId',
+        'state',
+        { name: L('Last processed cloud record id', 'Zuletzt verarbeitete Cloud-Record-ID'), type: 'string', role: 'text', read: true, write: false, def: '' },
+    ],
 
     ['stream', 'channel', { name: L('Video stream', 'Videostream') }],
     [
@@ -193,6 +198,7 @@ class VimarViewdoor extends utils.Adapter {
         this.camera = null;
         /** @type {DoorbellCloudPoll|null} */
         this.doorbellCloudPoll = null;
+        this.cloudPollEnabled = false;
         this.ringTimer = null;
         this.starting = false;
         this.keepOpen = false;
@@ -431,7 +437,11 @@ class VimarViewdoor extends utils.Adapter {
                 this.log.info('Monitor is reachable again');
             }
             this.networkDown = false;
-            await this.setStateChanged('info.connection', true, true);
+            // When the cloud poll is active it owns info.connection; the device check
+            // still refreshes model/firmware/mac but must not fight over the indicator.
+            if (!this.cloudPollEnabled) {
+                await this.setStateChanged('info.connection', true, true);
+            }
             await this.setStateChanged('info.model', info.model, true);
             await this.setStateChanged('info.firmware', info.firmware, true);
             await this.setStateChanged('info.mac', info.identifier, true);
@@ -463,7 +473,9 @@ class VimarViewdoor extends utils.Adapter {
         if (this.unloaded) {
             return;
         }
-        this.setStateChanged('info.connection', false, true);
+        if (!this.cloudPollEnabled) {
+            this.setStateChanged('info.connection', false, true);
+        }
         if (err instanceof device.CertificateChangedError) {
             this.blocked = true;
             this.log.error(
@@ -778,6 +790,10 @@ class VimarViewdoor extends utils.Adapter {
         // authorize URL, so reuse the same stable per-install id here.
         const clientId = await this._clientId();
         const intervalSec = Math.max(2, Number(c.doorbellCloudPollIntervalSec) || 5);
+        // Reload the persisted baseline so a ring that arrived while the adapter was
+        // down/restarting is still reported on the first successful poll.
+        const storedId = await this.getStateAsync('info.lastRecordId');
+        const initialHighWater = storedId && storedId.val ? String(storedId.val) : null;
         this.doorbellCloudPoll = new DoorbellCloudPoll({
             creds: {
                 account,
@@ -792,12 +808,19 @@ class VimarViewdoor extends utils.Adapter {
             alarmUrl: String(c.doorbellCloudAlarmUrl || ''),
             insecureTls: !!c.doorbellCloudAlarmInsecure,
             intervalPollSec: intervalSec,
+            initialHighWater,
+            onHighWater: id => this.setState('info.lastRecordId', String(id), true),
             log: {
                 debug: m => this.log.debug(m),
                 info: m => this.log.info(m),
                 warn: m => this.log.warn(m),
             },
-            onStatus: status => this.setStateChanged('doorbell.loginStatus', status, true),
+            onStatus: status => {
+                this.setStateChanged('doorbell.loginStatus', status, true);
+                // Reflect the cloud poll health on the instance's connection indicator
+                // (green when polling, yellow while reconnecting / not logged in).
+                this.setStateChanged('info.connection', status === 'connected' || status === 'registered', true);
+            },
             onRing: rec =>
                 this._onRing({
                     cameraName: rec.chname || null,
@@ -808,6 +831,7 @@ class VimarViewdoor extends utils.Adapter {
                     resUrl: rec.resUrl || '',
                 }),
         });
+        this.cloudPollEnabled = true; // cloud poll now drives info.connection
         this.doorbellCloudPoll.start();
     }
 

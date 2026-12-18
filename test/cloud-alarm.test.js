@@ -131,6 +131,93 @@ test('an expired alarm login clears the userauth session so the next tick re-log
     assert.equal(poll.highWater, '5');
 });
 
+test('an HTTP failure (e.g. 404/502) drops the alarm session and re-logs in', async () => {
+    let alarmLogins = 0, q = 0;
+    const script = [
+        { status: 200, result: '0', maxId: '10', records: [{ id: '10' }] }, // baseline
+        { status: 404, result: null, maxId: null, records: [] },            // node gone -> re-discover/login
+        { status: 200, result: '0', maxId: '11', records: [{ id: '11' }] }, // recovered -> RING
+    ];
+    const rings = [];
+    const poll = new DoorbellCloudPoll({
+        creds: { account: 'a', password: 'p' },
+        onRing: e => rings.push(e),
+        warmupPolls: 1,
+        alarmUrl: 'https://alarm.test/UserAlarm',
+        loginFn: async () => ({ sessionId: 'S', region: '1', lb: '8', host: 'h' }),
+        loginAlarmFn: async () => { alarmLogins++; return { result: '0', cookie: 'jsessionid=t' }; },
+        queryFn: async () => script[Math.min(q++, script.length - 1)],
+        log: { debug() {}, info() {}, warn() {} },
+    });
+    for (let k = 0; k < script.length; k++) { poll._apply(await poll.pollOnce()); }
+    assert.ok(alarmLogins >= 2, 'a failed query forces a fresh alarm login');
+    assert.equal(rings.length, 1);
+    assert.equal(rings[0].id, '11');
+});
+
+test('backoff doubles on failure (capped) and resets after a success', async () => {
+    let q = 0;
+    const script = [
+        { status: 404, result: null, records: [] }, // fail -> backoff x2
+        { status: 404, result: null, records: [] }, // fail -> x4 (capped)
+        { status: 200, result: '0', maxId: '3', records: [{ id: '3' }] }, // ok -> reset
+    ];
+    const poll = new DoorbellCloudPoll({
+        creds: { account: 'a', password: 'p' },
+        intervalPollSec: 5, maxBackoffSec: 15, warmupPolls: 1,
+        alarmUrl: 'https://alarm.test/UserAlarm',
+        loginFn: async () => ({ sessionId: 'S', region: '1', lb: '8', host: 'h' }),
+        loginAlarmFn: async () => ({ result: '0', cookie: 'c' }),
+        queryFn: async () => script[Math.min(q++, script.length - 1)],
+        log: { debug() {}, info() {}, warn() {} },
+    });
+    assert.equal(poll._backoffMs, 5000);
+    poll._apply(await poll.pollOnce()); assert.equal(poll._backoffMs, 10000); // x2
+    poll._apply(await poll.pollOnce()); assert.equal(poll._backoffMs, 15000); // x4 -> capped at 15s
+    poll._apply(await poll.pollOnce()); assert.equal(poll._backoffMs, 5000);  // success resets
+    assert.equal(poll._healthy, true);
+});
+
+test('a ring missed during downtime fires on the first poll after restart (persisted baseline)', async () => {
+    const rings = [];
+    let persisted = null;
+    // Simulate a restart: the baseline from before downtime is reloaded; the call
+    // log now already contains a newer entry that arrived while we were down.
+    const poll = new DoorbellCloudPoll({
+        creds: { account: 'a', password: 'p' },
+        onRing: e => rings.push(e),
+        alarmUrl: 'https://alarm.test/UserAlarm',
+        initialHighWater: '100',
+        onHighWater: id => { persisted = id; },
+        loginFn: async () => ({ sessionId: 'S', region: '1', lb: '8', host: 'h' }),
+        loginAlarmFn: async () => ({ result: '0', cookie: 'c' }),
+        queryFn: async () => ({ status: 200, result: '0', maxId: '101', records: [{ id: '101', chname: 'Door' }] }),
+        log: { debug() {}, info() {}, warn() {} },
+    });
+    poll._apply(await poll.pollOnce());
+    assert.equal(rings.length, 1, 'the entry that arrived during downtime is reported');
+    assert.equal(rings[0].id, '101');
+    assert.equal(persisted, '101', 'the new baseline is persisted');
+});
+
+test('no new baseline value persisted does not re-fire known entries after restart', async () => {
+    const rings = [];
+    const poll = new DoorbellCloudPoll({
+        creds: { account: 'a', password: 'p' },
+        onRing: e => rings.push(e),
+        alarmUrl: 'https://alarm.test/UserAlarm',
+        initialHighWater: '101', // same as newest -> nothing missed
+        onHighWater: () => {},
+        loginFn: async () => ({ sessionId: 'S', region: '1', lb: '8', host: 'h' }),
+        loginAlarmFn: async () => ({ result: '0', cookie: 'c' }),
+        queryFn: async () => ({ status: 200, result: '0', maxId: '101', records: [{ id: '101' }] }),
+        log: { debug() {}, info() {}, warn() {} },
+    });
+    poll._apply(await poll.pollOnce());
+    poll._apply(await poll.pollOnce());
+    assert.equal(rings.length, 0);
+});
+
 test('no records / null maxId never fires', async () => {
     const rings = [];
     const poll = makePoll([{ result: '0', maxId: null, records: [] }], e => rings.push(e));
