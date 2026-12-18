@@ -1,6 +1,6 @@
 {
   "name": "iobroker.vimar-viewdoor",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Vimar View Door intercom (Quvii platform) for ioBroker",
   "author": { "name": "Hans-Georg Franke", "email": "hans-georg.franke@web.de" },
   "contributors": [],
